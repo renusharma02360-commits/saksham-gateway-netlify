@@ -1,5 +1,5 @@
 import { json, store, isAdmin } from "./_shared.mjs";
-export default async (request) => {
+export const handler = async (request) => {
   if(request.httpMethod!=="GET") return json({error:"Method not allowed"},405);
   try { if(!isAdmin(request)) return json({error:"Unauthorized"},401); }
   catch { return json({error:"Server session secret is not configured"},500); }

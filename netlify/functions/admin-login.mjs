@@ -1,5 +1,5 @@
 import { json, env, makeSession, cookieHeader } from "./_shared.mjs";
-export default async (request) => {
+export const handler = async (request) => {
   if(request.httpMethod!=="POST") return json({error:"Method not allowed"},405,{Allow:"POST"});
   let body={}; try { body=JSON.parse(request.body||"{}"); } catch { return json({error:"Invalid request"},400); }
   const pass=env("DASH_PASS");

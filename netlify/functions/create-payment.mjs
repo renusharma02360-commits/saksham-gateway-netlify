@@ -1,6 +1,6 @@
 import { json, store, env, safeText } from "./_shared.mjs";
 
-export default async (request) => {
+export const handler = async (request) => {
   if(request.httpMethod !== "GET") return json({status:"error",error:"Method not allowed"},405,{Allow:"GET"});
   const apiKey=env("PAY_API_KEY");
   if(!apiKey) return json({status:"error",error:"Server payment key is not configured"},500);

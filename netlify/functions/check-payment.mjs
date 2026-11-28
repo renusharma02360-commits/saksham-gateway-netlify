@@ -1,6 +1,6 @@
 import { json, store, env, validOrder, safeText } from "./_shared.mjs";
 
-export default async (request) => {
+export const handler = async (request) => {
   if(request.httpMethod!=="GET") return json({status:"error",error:"Method not allowed"},405,{Allow:"GET"});
   const orderId=safeText(request.queryStringParameters?.order_id,100);
   if(!validOrder(orderId)) return json({status:"error",error:"Invalid order ID"},400);
