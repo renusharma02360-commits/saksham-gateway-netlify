@@ -1,6 +1,6 @@
-import { json, store, env, validOrder, safeText } from "./_shared.mjs";
+import { json, store, env, validOrder, safeText, eventFromRequest } from "./_shared.mjs";
 
-export const handler = async (request) => {
+const handler = async (request) => {
   if(request.httpMethod!=="GET") return json({status:"error",error:"Method not allowed"},405,{Allow:"GET"});
   const orderId=safeText(request.queryStringParameters?.order_id,100);
   if(!validOrder(orderId)) return json({status:"error",error:"Invalid order ID"},400);
@@ -29,3 +29,6 @@ export const handler = async (request) => {
   }
   return json({status:payment.status,order_id:orderId,amount:payment.amount});
 };
+
+
+export default async (request) => handler(await eventFromRequest(request));

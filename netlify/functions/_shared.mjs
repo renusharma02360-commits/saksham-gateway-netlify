@@ -1,11 +1,21 @@
 import { getStore } from "@netlify/blobs";
 import crypto from "node:crypto";
 
-export const json = (data, status=200, extra={}) => ({
-  statusCode: status,
-  headers: { "content-type":"application/json; charset=utf-8", "cache-control":"no-store", ...extra },
-  body: JSON.stringify(data)
-});
+export const json = (data, status=200, extra={}) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type":"application/json; charset=utf-8", "cache-control":"no-store", ...extra }
+  });
+
+export const eventFromRequest = async (request) => {
+  const url = new URL(request.url);
+  return {
+    httpMethod: request.method,
+    queryStringParameters: Object.fromEntries(url.searchParams),
+    body: await request.text(),
+    headers: Object.fromEntries(request.headers.entries())
+  };
+};
 export const store = () => getStore({ name:"saksham-gateway-payments", consistency:"strong" });
 export const env = (key) => (process.env[key] || "").trim();
 export const safeText = (v, max=120) => String(v ?? "").trim().slice(0,max);

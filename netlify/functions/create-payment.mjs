@@ -1,6 +1,6 @@
-import { json, store, env, safeText } from "./_shared.mjs";
+import { json, store, env, safeText, eventFromRequest } from "./_shared.mjs";
 
-export const handler = async (request) => {
+const handler = async (request) => {
   if(request.httpMethod !== "GET") return json({status:"error",error:"Method not allowed"},405,{Allow:"GET"});
   const apiKey=env("PAY_API_KEY");
   if(!apiKey) return json({status:"error",error:"Server payment key is not configured"},500);
@@ -47,3 +47,6 @@ export const handler = async (request) => {
     return json({status:"error",error:e.name==="TimeoutError"?"Payment provider timed out. Try again.":"Could not connect to payment provider"},502);
   }
 };
+
+
+export default async (request) => handler(await eventFromRequest(request));

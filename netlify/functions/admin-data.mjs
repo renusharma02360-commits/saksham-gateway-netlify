@@ -1,5 +1,5 @@
-import { json, store, isAdmin } from "./_shared.mjs";
-export const handler = async (request) => {
+import { json, store, isAdmin, eventFromRequest } from "./_shared.mjs";
+const handler = async (request) => {
   if(request.httpMethod!=="GET") return json({error:"Method not allowed"},405);
   try { if(!isAdmin(request)) return json({error:"Unauthorized"},401); }
   catch { return json({error:"Server session secret is not configured"},500); }
@@ -15,3 +15,6 @@ export const handler = async (request) => {
   const sum=(day)=>rows.filter(x=>x.date===day&&x.status==="SUCCESS").reduce((n,x)=>n+Number(x.amount||0),0);
   return json({rows,today:sum(today),yesterday:sum(yesterday),success:rows.filter(x=>x.status==="SUCCESS").length,pending:rows.filter(x=>x.status==="PENDING").length,failed:rows.filter(x=>x.status==="FAILED").length});
 };
+
+
+export default async (request) => handler(await eventFromRequest(request));
