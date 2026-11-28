@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09090f">
+<title>SAKSHAM Gateway Pay</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:22px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at top,#35101c 0%,#11101a 42%,#080910 100%);color:#fff;font-family:Arial,sans-serif}
+.wrap{width:100%;max-width:420px}
+.brand{text-align:center;margin-bottom:24px}
+.logo{display:inline-flex;width:62px;height:62px;align-items:center;justify-content:center;border:1px solid #ff405d;border-radius:19px;color:#ff405d;font-size:30px;font-weight:900;box-shadow:0 0 30px #ff294333}
+.brand h1{font-size:24px;letter-spacing:1.5px;margin:14px 0 6px}
+.brand p{color:#9999aa;font-size:13px;margin:0}
+.card{background:linear-gradient(145deg,#1c1b29,#12121d);border:1px solid #373342;border-radius:24px;padding:25px;box-shadow:0 25px 70px #0009}
+.secure{display:flex;justify-content:center;gap:7px;color:#aaa;font-size:12px;margin-bottom:25px}
+label{font-size:13px;color:#d4d1dc;font-weight:600}
+.amountbox{display:flex;align-items:center;gap:10px;margin-top:12px;padding:0 16px;background:#0c0c15;border:1px solid #494052;border-radius:14px}
+.currency{font-size:25px;color:#ff536b;font-weight:bold}
+input{width:100%;min-width:0;padding:19px 0;background:transparent;border:0;outline:0;color:white;font-size:27px;font-weight:bold}
+input::placeholder{color:#555361}
+button{width:100%;padding:18px;margin-top:20px;border:0;border-radius:14px;background:linear-gradient(100deg,#ff304e,#d51d48);color:white;font-size:15px;font-weight:800;letter-spacing:.6px;box-shadow:0 8px 25px #ed254433;cursor:pointer}
+button:disabled{opacity:.55}
+#msg{min-height:20px;text-align:center;color:#ff9baa;font-size:13px;margin-top:16px}
+.features{display:flex;justify-content:space-around;gap:8px;margin-top:22px}
+.feature{text-align:center;color:#aaa;font-size:11px}
+.feature b{display:block;color:#eee;font-size:12px;margin-bottom:5px}
+.footer{text-align:center;color:#777486;font-size:11px;margin-top:20px}
+/* --- ADVANCE OPTIONS - bahar same, andar pro --- */
+.chips{display:flex;gap:8px;margin-top:12px}
+.chip{flex:1;padding:9px 0;background:#0c0c15;border:1px solid #373342;border-radius:10px;color:#ccc;font-size:13px;font-weight:700;text-align:center;cursor:pointer}
+.chip.active{background:#ff304e;color:#fff;border-color:#ff304e}
+.adv{margin-top:16px;border-top:1px dashed #373342;padding-top:12px}
+.adv-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:#aaa;font-size:12px;font-weight:700;letter-spacing:.5px}
+.adv-body{display:none;margin-top:12px}
+.adv-body.open{display:block}
+.mini{margin-top:10px}
+.mini label{font-size:11px;color:#999}
+.mini input{font-size:14px;font-weight:600;padding:12px 14px;background:#0c0c15;border:1px solid #373342;border-radius:10px}
+.mini input:focus{border-color:#ff405d}
+.paymethods{display:flex;gap:8px;margin-top:10px}
+.paymethods label{flex:1;text-align:center;font-size:12px;padding:11px;border:1px solid #373342;border-radius:10px;cursor:pointer;color:#aaa}
+.paymethods input{display:none}
+.paymethods input:checked + span{color:#fff}
+.paymethods label:has(input:checked){border-color:#ff405d;background:#ff304e22}
+.txn{margin-top:14px;background:#0c0c15;border:1px solid #2a2733;border-radius:12px;padding:11px 12px;display:none}
+.txn b{font-size:12px}
+.txn p{font-size:11px;color:#aaa;margin:5px 0 0;word-break:break-all}
+.smallbtn{background:transparent;border:1px solid #ff405d;color:#ff9baa;padding:7px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;margin-top:8px;margin-right:6px}
+.hist{margin-top:14px;display:none}
+.hist h4{font-size:12px;margin:0 0 8px;color:#aaa}
+.hist div{font-size:12px;padding:9px 10px;background:#0c0c15;border:1px solid #2a2733;border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="brand">
+  <div class="logo">S</div>
+  <h1>SAKSHAM <span style="color:#ff405d">GATEWAY</span></h1>
+  <p>Simple. Fast. Secure payments.</p>
+ </header>
+ <main class="card">
+  <div class="secure">◆ SECURE PAYMENT CHECKOUT</div>
+  <form id="paymentForm">
+   <label for="amount">ENTER PAYMENT AMOUNT</label>
+   <div class="amountbox"><span class="currency">₹</span><input id="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0.00" required></div>
+   <div class="chips">
+     <div class="chip" data-amt="10">₹10</div><div class="chip" data-amt="50">₹50</div><div class="chip" data-amt="100">₹100</div><div class="chip" data-amt="500">₹500</div><div class="chip" data-amt="1000">₹1000</div>
+   </div>
+   <!-- ADVANCE -->
+   <div class="adv">
+     <div class="adv-head" id="advHead"><span>⚙ ADVANCED OPTIONS</span><span id="advArrow">+ Show</span></div>
+     <div class="adv-body" id="advBody">
+       <div class="mini"><label>CUSTOMER NAME (Optional)</label><input id="cname" type="text" placeholder="e.g. Saksham Shah"></div>
+       <div class="mini"><label>MOBILE (Optional)</label><input id="cmobile" type="tel" placeholder="98XXX XXXXX" maxlength="10"></div>
+       <div class="mini"><label>PAYMENT NOTE / PURPOSE</label><input id="cnote" type="text" placeholder="e.g. Order #123, Fees"></div>
+       <label style="font-size:11px;color:#999;margin-top:12px;display:block">PAYMENT METHOD</label>
+       <div class="paymethods">
+         <label><input type="radio" name="pm" value="gateway" checked><span>🌐 Gateway Link</span></label>
+         <label><input type="radio" name="pm" value="qr"><span>📷 QR Only</span></label>
+         <label><input type="radio" name="pm" value="upi"><span>📱 UPI App</span></label>
+       </div>
+     </div>
+   </div>
+   <button id="payButton" type="submit">CONTINUE TO PAY →</button>
+  </form>
+  <div id="msg" aria-live="polite"></div>
+  <div class="txn" id="txnBox"><b id="txnTitle">Last Payment</b><p id="txnDetail"></p><button class="smallbtn" id="copyLink">Copy Payment Link</button><button class="smallbtn" id="checkStatus">Check Status</button></div>
+  <div class="hist" id="histBox"><h4>Recent Payments</h4><div id="histList"></div></div>
+  <div class="features"><div class="feature"><b>✓ Secure</b>Protected checkout</div><div class="feature"><b>⚡ Fast</b>Quick processing</div><div class="feature"><b>UPI</b>Easy payment</div></div>
+ </main>
+ <div class="footer">SAKSHAM GATEWAY PAY · Payment service</div>
+</div>
+<script>
+const form=document.getElementById('paymentForm');
+const amountInput=document.getElementById('amount');
+const button=document.getElementById('payButton');
+const msg=document.getElementById('msg');
+const txnBox=document.getElementById('txnBox'), txnDetail=document.getElementById('txnDetail');
+let lastLink='', lastOrder='';
+
+// --- BACK BUTTON BUG FIX - yehi tera bug tha ---
+function resetUI(){
+  button.disabled=false;
+  button.textContent='CONTINUE TO PAY →';
+  if(msg.textContent.includes('Opening gateway')) msg.textContent='';
+}
+window.addEventListener('pageshow', resetUI);
+window.addEventListener('popstate', resetUI);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) resetUI(); });
+
+// Chips
+document.querySelectorAll('.chip').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+    c.classList.add('active'); amountInput.value=c.dataset.amt; amountInput.focus();
+  });
+});
+// Advance toggle
+const advHead=document.getElementById('advHead'), advBody=document.getElementById('advBody'), advArrow=document.getElementById('advArrow');
+advHead.addEventListener('click', ()=>{
+  const open = advBody.classList.toggle('open');
+  advArrow.textContent = open ? '− Hide' : '+ Show';
+});
+// History
+function loadHist(){
+  try{
+    const h = JSON.parse(localStorage.getItem('saksham_hist')||'[]');
+    if(!h.length) return;
+    document.getElementById('histBox').style.display='block';
+    document.getElementById('histList').innerHTML = h.slice(0,3).map(x=>`<div><span>₹${x.amt} • ${x.note||'Payment'}</span><span>${x.time}</span></div>`).join('');
+  }catch(e){}
+}
+loadHist();
+document.getElementById('copyLink').addEventListener('click', ()=>{ if(lastLink) navigator.clipboard.writeText(lastLink).then(()=>msg.textContent='Payment link copied!'); });
+document.getElementById('checkStatus').addEventListener('click', async ()=>{
+ if(!lastOrder) return;
+ msg.textContent='Checking payment status...';
+ try {
+   const r=await fetch('/.netlify/functions/check-payment?order_id='+encodeURIComponent(lastOrder));
+   const j=await r.json();
+   msg.textContent='Payment status: '+(j.status||'UNKNOWN');
+ } catch(e) { msg.textContent='Could not check status. Please retry.'; }
+});
+
+form.addEventListener('submit', async function(event){
+ event.preventDefault();
+ const amount=Number(amountInput.value);
+ if(!Number.isSafeInteger(amount)||amount<1){msg.textContent='Please enter a valid amount.';return;}
+ const cname=document.getElementById('cname').value.trim();
+ const cmobile=document.getElementById('cmobile').value.trim();
+ const cnote=document.getElementById('cnote').value.trim();
+ const pm=document.querySelector('input[name="pm"]:checked').value;
+ button.disabled=true; button.textContent='CREATING PAYMENT...'; msg.textContent='Connecting to secure gateway...';
+ try{
+  const q = '/.netlify/functions/create-payment?amount='+encodeURIComponent(amount)+'&name='+encodeURIComponent(cname)+'&mobile='+encodeURIComponent(cmobile)+'&note='+encodeURIComponent(cnote)+'&method='+encodeURIComponent(pm);
+  const response=await fetch(q,{method:'GET',headers:{'Accept':'application/json'}});
+  const raw=await response.text(); let result; try{result=JSON.parse(raw)}catch{throw new Error('Gateway returned an invalid response.');}
+  if(!response.ok||result.status!=='success'||!result.data||!result.data.payment_url){throw new Error(result.error||'Could not create payment.');}
+  msg.textContent='Payment created. Opening gateway...';
+  lastLink=result.data.payment_url; lastOrder=result.data.order_id||'';
+  txnBox.style.display='block'; txnDetail.textContent='₹'+amount+' • Order: '+lastOrder+' • '+lastLink;
+  // Save history
+  try{
+    const h=JSON.parse(localStorage.getItem('saksham_hist')||'[]');
+    h.unshift({amt:amount, note:cnote||cname||'Payment', time:new Date().toLocaleTimeString()});
+    localStorage.setItem('saksham_hist', JSON.stringify(h.slice(0,5)));
+  }catch(e){}
+  // Thoda ruk ke kholo taaki back pe atke nahi
+  setTimeout(()=>{ window.location.href=result.data.payment_url; }, 400);
+ }catch(error){msg.textContent=error.message||'Connection failed. Please retry.'; resetUI();}
+});
+</script>
+</body>
+</html>
